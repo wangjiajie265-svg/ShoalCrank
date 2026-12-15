@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ShoalCrank · 鲸游手摇剧场</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 54 46" width="49" aria-hidden="true">
+            <path
+              fill="#15324c"
+              d="M5 29Q7 10 23 12Q34 13 36 23Q47 23 44 15Q35 14 35 5Q43 5 46 11Q49 6 54 7Q54 17 49 17Q49 34 27 33L7 34Z"
+            />
+            <path d="M0 35Q7 30 14 35T28 35T42 35T56 35V40Q49 35 42 40T28 40T14 40T0 40Z" fill="#169887" />
+            <circle cx="14" cy="23" r="2.2" fill="#fff8e9" />
+            <path
+              d="M20 8Q19 3 14 4M24 8Q24 2 28 2"
+              stroke="#fc6b4c"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            /></svg
+          >ShoalCrank
+        </div>
+        <div class="mast">鲸游手摇剧场</div>
+        <nav>
+          <button id="help">制作指南</button><button id="save" title="保存当前工程到 JSON">保存工程</button
+          ><button id="open" title="打开已保存的 JSON">打开</button
+          ><input type="file" id="file" accept=".json,application/json" hidden />
+          <button id="print" class="primary">
+            <svg width="18" viewBox="0 0 20 20">
+              <path
+                d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              /></svg
+            >导出 1:1 图纸
+          </button>
+        </nav>
+      </header>
+      <div class="layout">
+        <section class="cabinet">
+          <div id="window"></div>
+          <div class="transport">
+            <button id="play" aria-label="播放">
+              <svg viewBox="0 0 20 20"><path id="glyph" d="M5 2 18 10 5 18Z" /></svg>
+            </button>
+            <button id="rewind" aria-label="归零" title="回到第 1 拍">
+              <svg viewBox="0 0 24 24"><path d="M4 5H7V19H4ZM19 5 8 12 19 19Z" /></svg>
+            </button>
+            <input
+              id="angle"
+              class="slider"
+              type="range"
+              min="0"
+              max="360"
+              step=".1"
+              aria-label="手摇角度"
+            />
+            <output for="angle" id="deg"></output>
+            <select id="speed" aria-label="播放速度">
+              <option value="4">4 转/分</option>
+              <option value="8" selected>8 转/分</option>
+              <option value="12">12 转/分</option>
+            </select>
+          </div>
+        </section>
+        <aside>
+          <div class="over"><i></i>CAM STUDIO<span>3 轨 / 6 拍</span></div>
+          <h1>共轴编舞</h1>
+          <div class="row">
+            <strong id="lift"></strong><span>mm<small>满幅升程</small></span
+            ><b id="ratio"></b>
+          </div>
+          <div class="compare">
+            <div id="meter"><i></i></div>
+            <span>等拍 <b id="even"></b> mm</span>
+          </div>
+          <div class="sliders">
+            <label
+              >目标升程 <output id="strokeVal"></output
+              ><input class="slider" type="range" id="stroke" min="2" max="16"
+            /></label>
+            <label
+              >基圆半径 <output id="baseVal"></output
+              ><input class="slider" type="range" id="base" min="12" max="26"
+            /></label>
+            <label
+              >托板宽度 <output id="widthVal"></output
+              ><input class="slider" type="range" id="width" min="16" max="60"
+            /></label>
+          </div>
+          <div class="note" id="note"></div>
+        </aside>
+      </div>
+      <section class="score">
+        <div class="lead">
+          <h2>动作谱</h2>
+          <p>上下拖动色块调节高度，点角度锁定等拍位置。</p>
+          <select id="preset" aria-label="示例动作">
+            <option>逐浪</option>
+            <option>呼应</option>
+            <option>浪花</option>
+          </select>
+          <button id="reset">还原</button><button id="undo" disabled>撤销</button>
+        </div>
+        <div class="lane" id="pins"></div>
+        <div id="tracks"></div>
+        <div id="ribbon"></div>
+        <div class="key">
+          <span>每格为满幅的十分比 · 0 到 10</span><span>下方色带显示每段主导轨道和所占角度</span>
+        </div>
+      </section>
+      <footer>
+        <b>SC / 01</b> 平底直动从动件 · 顺时针 · 纸模几何预演<span>OFFLINE &nbsp; / &nbsp; SVG + JSON</span>
+      </footer>
+      <dialog id="guide">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>把动作谱变成纸模</h2>
+        <h3>1　编排六个姿势</h3>
+        <p>
+          每列是一拍，三行共用一根轴。满幅升程是刻度上限，实际行程取决于谱面高低差。10 代表全部升程，5
+          代表一半。拖动色块或选中后按方向键，点拍号可跳转预览。点角度会把该拍固定在原来的 60°
+          倍数，再点一次释放。起点始终固定。
+        </p>
+        <h3>2　留足转角</h3>
+        <p>
+          单段以五次曲线平滑过渡。工具在 1° 网格上分配时间，先争取最大满幅升程（步长 0.01
+          mm），再尽量少移动拍点。每段至少 6°，凸轮理论曲率半径至少 1.5 mm，接触点距托板边缘至少 1
+          mm。悬停底部色带可查看限制。放宽托板、加大基圆或缩小相邻高度差都可以试试。
+        </p>
+        <h3>3　打印和对位</h3>
+        <p>
+          按 A4 原尺寸打印 SVG，用尺复核 50 mm 标线。只剪红线，孔径 4 mm。三片按 A、B、C
+          套在同一轴的不同位置，蓝箭头朝上、字朝自己，固定相位后顺时针慢转。各片上方配一个居中的水平托板，给竖杆加上下导向。观察窗并排展示三幅正视图，鲸鱼为装饰。图纸仅含三片凸轮。
+        </p>
+        <p>
+          仅供桌面纸模试验。模型忽略摩擦、载荷、惯性、回程弹簧和装配公差。打印轮廓为折线近似。工程保存在你下载的
+          JSON 中，刷新页面会还原示例。
+        </p>
+      </dialog>
+      <div id="message" role="status"></div>
+    </main>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* art.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
